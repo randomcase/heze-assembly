@@ -1,0 +1,156 @@
+<title>The assembly</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Landing page. No script, like the ballot it points at.
+
+  Everything here is a link or a statement of the method. Nothing on this page
+  computes anything, because nothing on this page has anything to compute — and
+  a page that quietly did arithmetic in a place you weren't looking is the
+  failure mode the whole repo is arranged against.
+-->
+<style>
+  :root{--void:#0a0c0f;--card:#141922;--card2:#1a202a;--edge:#2b3442;
+    --ink:#eaeff5;--dim:#8d97a6;--gold:#d9b25c;--yes:#5fc98f;--cool:#6ec6ff}
+  *{box-sizing:border-box}
+  body{margin:0;padding:26px 16px 56px;background:var(--void);color:var(--ink);
+    font:14px/1.66 ui-rounded,system-ui,-apple-system,sans-serif;
+    background-image:radial-gradient(circle at 50% -6%,rgba(217,178,92,.10),transparent 48%)}
+  .w{max-width:860px;margin:0 auto}
+  h1{margin:0 0 5px;font-size:30px;letter-spacing:-.025em}
+  .lede{color:var(--dim);font-size:13px;margin:0 0 4px;max-width:74ch}
+  .tag{display:inline-block;font:9px/1 ui-monospace,monospace;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--gold);border:1px solid var(--edge);
+    border-radius:999px;padding:5px 11px;margin-top:9px}
+  h2{font:9.5px/1 ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--dim);margin:32px 0 12px;font-weight:600;display:flex;
+    align-items:center;gap:12px}
+  h2::after{content:"";flex:1;height:1px;
+    background:linear-gradient(90deg,rgba(217,178,92,.4),transparent)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.two{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--edge);border-radius:12px;padding:16px 17px;
+    text-decoration:none;color:inherit;display:block}
+  a.card:hover{border-color:var(--gold)}
+  .card h3{margin:0 0 3px;font-size:16px;letter-spacing:-.01em}
+  .card .k{font:9px/1 ui-monospace,monospace;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--gold)}
+  .card p{margin:8px 0 0;font-size:11.5px;color:var(--dim);line-height:1.7}
+  .rules{background:var(--card);border:1px solid var(--edge);border-radius:12px;
+    padding:6px 17px 14px;margin-top:12px}
+  .rules dt{font-size:12.5px;font-weight:650;margin-top:13px}
+  .rules dd{margin:3px 0 0;font-size:11.5px;color:var(--dim);line-height:1.72;max-width:88ch}
+  .loop{background:#0d1219;border:1px solid var(--edge);border-radius:12px;
+    padding:15px 17px;margin-top:12px;overflow-x:auto}
+  .loop pre{margin:0;font:11px/1.62 ui-monospace,Menlo,monospace;color:var(--dim)}
+  .loop pre b{color:var(--gold);font-weight:400}
+  .loop pre i{color:var(--yes);font-style:normal}
+  code{font:11px ui-monospace,monospace;color:var(--gold);background:#0d1219;
+    border:1px solid var(--edge);border-radius:4px;padding:1px 5px}
+  .foot{color:var(--dim);font-size:11px;line-height:1.75;margin-top:26px;
+    border-top:1px solid var(--edge);padding-top:14px;max-width:86ch}
+  .foot b{color:var(--ink)}
+</style>
+
+<div class="w">
+  <h1>The assembly</h1>
+  <p class="lede">Admission voting. One member, one ballot &mdash; and the page
+    you vote on is not the program that counts, on purpose.</p>
+  <span class="tag">no script on the ballot</span>
+
+  <h2>The two halves</h2>
+  <div class="two">
+    <a class="card" href="ballot.html">
+      <span class="k">mark &middot; html + css only</span>
+      <h3>Ballot &rarr;</h3>
+      <p>Approval marks on four candidates. It shows you how many marks you have
+        left and nothing else &mdash; it cannot count votes, and it says so on
+        its own face. Casting hands your marks to the teller as a query string.
+        Nothing is transmitted anywhere.</p>
+    </a>
+    <div class="card">
+      <span class="k">count &middot; node</span>
+      <h3><code>tally.mjs</code></h3>
+      <p>The teller. Deterministic, no clock, no network. Quorum, then
+        threshold; sponsors recused; duplicates voided both ways; malformed
+        ballots refused by name. Run <code>node tally.mjs --demo</code>.</p>
+    </div>
+  </div>
+
+  <h2>Why they are separate files</h2>
+  <div class="rules"><dl>
+    <dt>A ballot that sees the total is a ballot you vote against the total.</dt>
+    <dd>Show a running count while people are still marking and you have not
+      built a vote, you have built a queue &mdash; where the last to arrive
+      decides, and the first to arrive is data.</dd>
+    <dt>A page that counts its own votes is a page you have to trust.</dt>
+    <dd>Here you do not have to. The teller prints its working and every figure
+      is reproducible by hand from the ballots. That is the only reason to
+      print it.</dd>
+  </dl></div>
+
+  <h2>The method, before the vote and not after</h2>
+  <div class="rules"><dl>
+    <dt>Approval, not ranking.</dt>
+    <dd>Mark admit for everyone you would have in. No cost to approving two, no
+      advantage in withholding.</dd>
+    <dt>Quorum before threshold.</dt>
+    <dd>Roll of 30, quorum of 15. Below it nothing is decided at all, whatever
+      the marks say.</dd>
+    <dt>Threshold of the decisive votes.</dt>
+    <dd>Two thirds of the admit-plus-reject cast on that candidate. Not of the
+      room, not of the roll.</dd>
+    <dt>Abstention is a real answer.</dt>
+    <dd>Counted and published as an abstention, never folded into the noes. A
+      method that reads silence as opposition rewards not turning up.</dd>
+    <dt>Sponsors recuse.</dt>
+    <dd>You do not vote on the candidate you put up. Otherwise one member acts
+      twice in one decision &mdash; places the name, then supplies the vote that
+      carries it.</dd>
+    <dt>Duplicates void both ways.</dt>
+    <dd>Two ballots from one seat and both are struck. The teller cannot know
+      which was real, and choosing is the moment a teller stops being a
+      teller.</dd>
+    <dt>No single veto.</dt>
+    <dd>One member cannot blackball a candidate. The club rule is the opposite,
+      and it is the most capturable rule in committee practice: absolute power
+      to the most motivated person in the room, permanently, anonymously, and
+      with no need to persuade anybody.</dd>
+  </dl></div>
+
+  <h2>The loop</h2>
+  <div class="loop"><pre>   <b>ADMITTEE</b>                             <b>FREE PLAYER</b>
+   keeps a profile                      has no seat
+   votes all day                        fills the sheets
+        |                                    |
+        +-- marks a ballot ---------+        |
+        |                           |        |
+        |   the ballot counts nothing        |
+        |                           |        |
+        +-- teller counts, <i>prints its working</i>
+        |   quorum, then threshold           |
+        |                                    |
+        +-- result published, <i>checkable by hand</i>
+        |                                    |
+        |                             plays the games and fills
+        |                             the forms between rounds.
+        |                             A completed sheet is the
+        |                             free player's evidence.
+        |                                    |
+        +----------- <i>admission</i> &lt;--------------+
+                        |
+                 the new admittee keeps a profile
+                 and votes. The loop closes.</pre></div>
+  <p class="lede" style="margin-top:11px">Paper is how you get seated. That is a
+    gate, and whoever holds a gate holds everything &mdash; which is exactly why
+    it is written down here instead of buried, and why every rule above exists to
+    make this particular gate expensive to capture. Longer version in
+    <a href="NOTES.md" style="color:var(--gold)">NOTES.md</a>.</p>
+
+  <p class="foot"><b>Absent on purpose:</b> no network request from either file;
+    no clock and no randomness in the teller; no names on the ballot, only seat
+    numbers, because a tally that can see who voted which way is a tally that can
+    be used against a voter. No token is issued here, no funds move, no trade
+    executes, and no exchange rate is asserted &mdash; where a rate is ever
+    needed, the operator supplies it and names their source.</p>
+</div>
